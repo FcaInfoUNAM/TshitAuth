@@ -54,18 +54,4 @@ def proveedorRoutes(id):
             return json.dumps(update["update"]),409
         return json.dumps(update["data"]),202
 
-#Auth
-@auth.post("/v1/auth")
-def login():
-    r = request.json
-    authKeys=["email","passwd"]
-    for key in authKeys:
-            if not key in r:
-                return '{"msg":"missing' +f'{key}"'+'}',401
-    #hacer authenticación
-    ctrl= CtrlUser()
-    auth = ctrl.getCredentials(r["email"],r['passwd'])
-    if (auth["code"]==200):
-        return auth["data"],200
-    return auth["msg"] ,auth["code"]
 

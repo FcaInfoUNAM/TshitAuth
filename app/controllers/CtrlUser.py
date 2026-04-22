@@ -47,19 +47,22 @@ class CtrlUser(CtrlMain):
         delete = self.connect.delete("users",id)
         return {"delete":delete,"data":id}
     
-    def getCredentials(self,email,passwd):
-        path = self.auth["path"]
-        #validar base de datos
-        self.connect.start()
-        get = self.connect.search("users",{"email":email}, "AND")
-        if(len(get["msg"])==0):
-            get["get"]={"code":204,"msg":"No content"}
-        #gen user object
-        self.user = user(get["msg"][0][1], get["msg"][0][2],get["msg"][0][3],str(get["msg"][0][4]),str(get["msg"][0][5]),get["msg"][0][6])
-        self.user.setId(get["msg"][0][0])
-        #validar archivo en path
-        if (os.path.isfile(path+"/"+self.user.id+".json")):
-            return {"code":200,"data":self.user.id}
+    def getCredentials(self, email, passwd):
+    path = self.auth["path"]
+    # validar base de datos
+    self.connect.start()
+    get = self.connect.search("users", {"email": email}, "AND")
+    if (len(get["msg"]) == 0):
+        get["get"] = {"code": 204, "msg": "No content"}
+    # gen user object
+    self.user = user(get["msg"][0][1], get["msg"][0][2], get["msg"][0][3], str(get["msg"][0][4]), str(get["msg"][0][5]), get["msg"][0][6])
+    self.user.setId(get["msg"][0][0])
+    # escribir credenciales en servidor
+    key = self.snowflake()
+    with open(path + "/" + f"{key}.json", 'w') as file:
+        json.dump(vars(self.user), file)
+    # regresar llave
+    return {"code": 200, "get": get, "data": key}
 
         #validar passwd
         #open file
